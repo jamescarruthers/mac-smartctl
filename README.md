@@ -60,7 +60,7 @@ Apple's own SMART interfaces.
 
 ```
 brew install libusb
-git clone https://github.com/OWNER/mac-smartctl.git
+git clone https://github.com/jamescarruthers/mac-smartctl.git
 cd mac-smartctl
 make build            # binary at .build/release/mac-smartctl
 sudo make install     # copies it to /usr/local/bin
