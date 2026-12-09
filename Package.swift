@@ -1,0 +1,33 @@
+// swift-tools-version:5.9
+import PackageDescription
+import Foundation
+
+// libusb is linked statically, so the finished binary does not need Homebrew.
+// Build needs it though:  brew install libusb
+let prefixes = ["/opt/homebrew", "/usr/local"]
+let libusb = prefixes.first { FileManager.default.fileExists(atPath: $0 + "/lib/libusb-1.0.a") }
+    ?? prefixes[0]
+
+let package = Package(
+    name: "macsmart",
+    platforms: [.macOS(.v12)],
+    targets: [
+        .target(
+            name: "CSmartKit",
+            cSettings: [.unsafeFlags(["-I" + libusb + "/include/libusb-1.0"])],
+            linkerSettings: [
+                // -w: Homebrew builds libusb for the newest macOS only, which makes the
+                // linker warn about every object file.
+                .unsafeFlags([libusb + "/lib/libusb-1.0.a", "-Xlinker", "-w"]),
+                .linkedFramework("IOKit"), .linkedFramework("CoreFoundation"),
+                .linkedFramework("Security"),
+            ]
+        ),
+        .executableTarget(
+            name: "macsmart",
+            dependencies: ["CSmartKit"],
+            linkerSettings: [.linkedFramework("IOKit")]
+        ),
+        .testTarget(name: "macsmartTests", dependencies: ["macsmart"]),
+    ]
+)
