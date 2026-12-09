@@ -1,4 +1,4 @@
-# macsmart
+# mac-smartctl
 
 Reads the SMART health data of drives on a Mac, **including drives in USB
 enclosures**, from the command line. It behaves like
@@ -8,8 +8,8 @@ layout, the same JSON keys and the same exit status.
 Example output:
 
 ```
-$ sudo macsmart -a /dev/disk7
-macsmart 1.0.0 [Darwin 27.2.0 arm64]
+$ sudo mac-smartctl -a /dev/disk7
+mac-smartctl 1.0.0 [Darwin 27.2.0 arm64]
 SMART data reader for macOS, in the style of smartctl
 
 === START OF INFORMATION SECTION ===
@@ -49,7 +49,7 @@ Error Information Log Entries:      67
 
 On macOS, `smartctl` cannot read a drive in a USB enclosure. macOS has no SCSI
 pass-through for disks, so the usual answer is a third-party kernel extension,
-which Apple Silicon Macs make hard to install. macsmart needs no kernel
+which Apple Silicon Macs make hard to install. mac-smartctl needs no kernel
 extension: it borrows the USB device from macOS for a few seconds and talks to
 the enclosure itself.
 
@@ -60,9 +60,9 @@ Apple's own SMART interfaces.
 
 ```
 brew install libusb
-git clone https://github.com/OWNER/macsmart.git
-cd macsmart
-make build            # binary at .build/release/macsmart
+git clone https://github.com/OWNER/mac-smartctl.git
+cd mac-smartctl
+make build            # binary at .build/release/mac-smartctl
 sudo make install     # copies it to /usr/local/bin
 ```
 
@@ -72,18 +72,18 @@ Tools). libusb is linked statically, so the binary does not need Homebrew to run
 ## Use
 
 ```
-macsmart --scan                    list the drives and how each is reached
-macsmart -a /dev/disk0             all SMART information (the default)
-macsmart -H disk7                  health status only
-macsmart -i disk7                  identity only
-macsmart -A disk7                  attributes only
-macsmart -a -j disk7               JSON, with smartctl's key names
-macsmart -a -d sntrealtek disk7    force a device type
+mac-smartctl --scan                    list the drives and how each is reached
+mac-smartctl -a /dev/disk0             all SMART information (the default)
+mac-smartctl -H disk7                  health status only
+mac-smartctl -i disk7                  identity only
+mac-smartctl -A disk7                  attributes only
+mac-smartctl -a -j disk7               JSON, with smartctl's key names
+mac-smartctl -a -d sntrealtek disk7    force a device type
 ```
 
 | Option | Meaning |
 | --- | --- |
-| `-a`, `--all`, `-x`, `--xall` | Everything macsmart reads (`-i -H -A`) |
+| `-a`, `--all`, `-x`, `--xall` | Everything mac-smartctl reads (`-i -H -A`) |
 | `-i`, `--info` | Model, serial number, firmware, capacity |
 | `-H`, `--health` | The drive's overall health verdict |
 | `-A`, `--attributes` | NVMe health log, or the ATA attribute table |
@@ -110,7 +110,7 @@ The same bits as `smartctl`:
 
 ## USB drives
 
-To read a drive in a USB enclosure, macsmart:
+To read a drive in a USB enclosure, mac-smartctl:
 
 1. unmounts the drive's volumes (it stops if files are open, unless `--force`);
 2. takes the USB device away from the macOS storage driver;
@@ -119,9 +119,9 @@ To read a drive in a USB enclosure, macsmart:
 
 The drive is off-line for a few seconds. Two things are needed:
 
-- **Root.** Run without `sudo`, macsmart asks for it.
+- **Root.** Run without `sudo`, mac-smartctl asks for it.
 - **The Removable Volumes permission.** macOS guards USB storage with this
-  privacy permission, and root does not override it. Run macsmart from a
+  privacy permission, and root does not override it. Run mac-smartctl from a
   terminal app and allow the prompt, or switch on Removable Volumes (or Full
   Disk Access) for the terminal in System Settings > Privacy & Security. Run
   from a script with no app behind it (cron, launchd, SSH), macOS refuses.
@@ -135,14 +135,14 @@ The drive is off-line for a few seconds. Two things are needed:
 | `sntasmedia` | NVMe | ASMedia ASM2362, ASM2364 | Not yet tested |
 | `sntjmicron` | NVMe | JMicron JMS583, JMS586 | Not yet tested |
 
-With `-d auto` macsmart picks a type from the USB vendor ID and tries the
+With `-d auto` mac-smartctl picks a type from the USB vendor ID and tries the
 others if that fails. **Reports from other enclosures are welcome**: please
-open an issue with the output of `sudo macsmart -a --debug diskN`, whether it
+open an issue with the output of `sudo mac-smartctl -a --debug diskN`, whether it
 worked or not. `LIBUSB_DEBUG=4` in the environment adds a full USB trace.
 
 ## Differences from smartctl
 
-macsmart reads health data only. It does not:
+mac-smartctl reads health data only. It does not:
 
 - run self-tests, or change any drive setting (nothing is written to the drive);
 - read the error, self-test or other extended logs (`-l`, `-c`, and the extra
@@ -152,7 +152,7 @@ macsmart reads health data only. It does not:
 - read SCSI/SAS drives, RAID members, or more than the first drive of a
   multi-bay enclosure.
 
-A few SATA bridges do not return the drive's own pass/fail verdict. macsmart
+A few SATA bridges do not return the drive's own pass/fail verdict. mac-smartctl
 then says so, and takes the result from the attributes and their thresholds.
 
 USB flash drives and card readers have no SMART data. A USB drive cannot be
@@ -167,14 +167,14 @@ enclosure.
 
 The USB bridge command formats and the layout of Apple's NVMe SMART interface
 were learned from [smartmontools](https://www.smartmontools.org), which is
-also the model for the interface and output. macsmart shares no code with it.
+also the model for the interface and output. mac-smartctl shares no code with it.
 USB access uses [libusb](https://libusb.info) (LGPL-2.1).
 
 ## Licence
 
 Copyright (C) 2026 James Carruthers.
 
-macsmart is free software: you can redistribute it and/or modify it under the
+mac-smartctl is free software: you can redistribute it and/or modify it under the
 terms of the GNU General Public License as published by the Free Software
 Foundation, either version 2 of the License, or (at your option) any later
 version. It comes with ABSOLUTELY NO WARRANTY. See [LICENSE](LICENSE).

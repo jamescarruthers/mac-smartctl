@@ -9,8 +9,9 @@ let libusb = prefixes.first { FileManager.default.fileExists(atPath: $0 + "/lib/
     ?? prefixes[0]
 
 let package = Package(
-    name: "macsmart",
+    name: "mac-smartctl",
     platforms: [.macOS(.v12)],
+    products: [.executable(name: "mac-smartctl", targets: ["macsmartctl"])],
     targets: [
         .target(
             name: "CSmartKit",
@@ -24,10 +25,10 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "macsmart",
+            name: "macsmartctl",
             dependencies: ["CSmartKit"],
             linkerSettings: [.linkedFramework("IOKit")]
         ),
-        .testTarget(name: "macsmartTests", dependencies: ["macsmart"]),
+        .testTarget(name: "macsmartctlTests", dependencies: ["macsmartctl"]),
     ]
 )

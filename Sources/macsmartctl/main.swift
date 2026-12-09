@@ -6,7 +6,7 @@ import Foundation
 let version = "1.0.0"
 
 let usage = """
-Usage: macsmart [options] device
+Usage: mac-smartctl [options] device
 
 ============================================ SHOW INFORMATION OPTIONS =====
 
@@ -26,7 +26,7 @@ Usage: macsmart [options] device
          Show all SMART information for device (the default)
 
   -x, --xall
-         Same as -a; macsmart reads no extended logs
+         Same as -a; mac-smartctl reads no extended logs
 
 =================================================== RUN-TIME BEHAVIOR =====
 
@@ -51,16 +51,16 @@ Usage: macsmart [options] device
   -A, --attributes
          Display device SMART vendor-specific Attributes and values
 
-=================================================== MACSMART EXAMPLES =====
+=============================================== MAC-SMARTCTL EXAMPLES =====
 
-  macsmart --scan                 (Lists the drives and how they are reached)
-  macsmart -a /dev/disk0          (Prints all SMART information)
-  macsmart -H disk7               (Prints the health status only)
-  macsmart -a -d sntrealtek disk7 (Forces the Realtek USB NVMe protocol)
+  mac-smartctl --scan                 (Lists the drives and how they are reached)
+  mac-smartctl -a /dev/disk0          (Prints all SMART information)
+  mac-smartctl -H disk7               (Prints the health status only)
+  mac-smartctl -a -d sntrealtek disk7 (Forces the Realtek USB NVMe protocol)
 
-USB drives: macOS cannot pass SMART commands to a USB drive, so macsmart
+USB drives: macOS cannot pass SMART commands to a USB drive, so mac-smartctl
 unmounts the drive, takes it from macOS for a few seconds, talks to the
-enclosure directly and hands it back. This needs root; macsmart asks sudo.
+enclosure directly and hands it back. This needs root; mac-smartctl asks sudo.
 """
 
 func say(_ text: String) {
@@ -78,7 +78,7 @@ var names = [String]()
 
 func badUsage(_ message: String) -> Never {
     print(banner())
-    print(message + "\n\nUse macsmart -h to get a usage summary\n")
+    print(message + "\n\nUse mac-smartctl -h to get a usage summary\n")
     exit(ExitStatus.commandLine)
 }
 
@@ -101,7 +101,7 @@ while !args.isEmpty {
         print(banner())
         print("""
             Copyright (C) 2026 James Carruthers
-            macsmart comes with ABSOLUTELY NO WARRANTY. This is free software, and
+            mac-smartctl comes with ABSOLUTELY NO WARRANTY. This is free software, and
             you are welcome to redistribute it under the terms of the GNU General
             Public License; either version 2, or (at your option) any later version.
             See https://www.gnu.org/licenses/ for details.
@@ -190,15 +190,15 @@ func fail(_ message: String, status: Int32, device: String? = nil) -> Never {
 
 guard names.count == 1 else {
     if names.isEmpty {
-        badUsage("ERROR: macsmart requires a device name as the final command-line argument.")
+        badUsage("ERROR: mac-smartctl requires a device name as the final command-line argument.")
     }
-    badUsage("ERROR: macsmart takes ONE device name as the final command-line argument.\nYou have provided \(names.count) device names:\n" + names.joined(separator: "\n"))
+    badUsage("ERROR: mac-smartctl takes ONE device name as the final command-line argument.\nYou have provided \(names.count) device names:\n" + names.joined(separator: "\n"))
 }
 let device = names[0]
 if !json { print(banner()) }
 
 guard let bsd = normalizeDiskName(device), var disk = disks.first(where: { $0.bsdName == bsd }) else {
-    fail("macsmart open device: \(device) failed: No such physical drive (see macsmart --scan)",
+    fail("mac-smartctl open device: \(device) failed: No such physical drive (see mac-smartctl --scan)",
          status: ExitStatus.openFailed, device: device)
 }
 let path = "/dev/" + disk.bsdName
@@ -211,26 +211,26 @@ case "auto":
 case "nvme", "ata":
     let wanted: Disk.Access = deviceType == "nvme" ? .nativeNVMe : .nativeATA
     guard disk.access == wanted else {
-        fail("macsmart open device: \(path) [\(deviceType)] failed: macOS offers no \(deviceType.uppercased()) SMART interface for this drive",
+        fail("mac-smartctl open device: \(path) [\(deviceType)] failed: macOS offers no \(deviceType.uppercased()) SMART interface for this drive",
              status: ExitStatus.openFailed, device: path)
     }
 default:
     guard disk.usbDeviceID != 0 else {
-        fail("macsmart open device: \(path) [\(deviceType)] failed: Not a USB drive",
+        fail("mac-smartctl open device: \(path) [\(deviceType)] failed: Not a USB drive",
              status: ExitStatus.openFailed, device: path)
     }
     disk.access = .usb
     forcedBridge = Bridge(rawValue: deviceType)
 }
 if disk.access == .unsupported {
-    fail("macsmart open device: \(path) failed: Operation not supported by device",
+    fail("mac-smartctl open device: \(path) failed: Operation not supported by device",
          status: ExitStatus.openFailed, device: path)
 }
 
 // USB drives need root to be taken away from the macOS storage driver.
 if disk.access == .usb, geteuid() != 0 {
     guard isatty(STDIN_FILENO) != 0 else {
-        fail("macsmart open device: \(path) failed: Permission denied (USB drives need root: run with sudo)",
+        fail("mac-smartctl open device: \(path) failed: Permission denied (USB drives need root: run with sudo)",
              status: ExitStatus.openFailed, device: path)
     }
     say("USB drives need root; asking sudo.")
@@ -238,7 +238,7 @@ if disk.access == .usb, geteuid() != 0 {
     var cargs: [UnsafeMutablePointer<CChar>?] = (["sudo", executable] + argv.dropFirst()).map { strdup($0) }
     cargs.append(nil)
     execvp("sudo", cargs)
-    fail("macsmart open device: \(path) failed: could not run sudo", status: ExitStatus.openFailed, device: path)
+    fail("mac-smartctl open device: \(path) failed: could not run sudo", status: ExitStatus.openFailed, device: path)
 }
 
 @discardableResult
@@ -281,7 +281,7 @@ let report: Report
 do {
     report = disk.access == .usb ? try readUSB(disk) : try readNative(disk)
 } catch let error as OpenError {
-    fail("macsmart open device: \(path) failed: \(error.message)", status: ExitStatus.openFailed, device: path)
+    fail("mac-smartctl open device: \(path) failed: \(error.message)", status: ExitStatus.openFailed, device: path)
 } catch {
     let message = (error as? SmartError)?.description ?? error.localizedDescription
     fail("Read SMART Data failed: \(message)", status: ExitStatus.commandFailed, device: path)

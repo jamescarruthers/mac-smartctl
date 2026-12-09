@@ -2,7 +2,7 @@
 // Copyright (C) 2026 James Carruthers
 
 import XCTest
-@testable import macsmart
+@testable import macsmartctl
 
 /// A fake enclosure: answers each SCSI command from a table keyed by the CDB's first bytes.
 final class FakeTransport: SCSITransport {

@@ -189,7 +189,7 @@ func looksLikeATAIdentify(_ id: [UInt8]) -> Bool {
 }
 
 /// smartctl's default attribute names. smartctl also has a per-model database
-/// that renames vendor-specific attributes; macsmart does not.
+/// that renames vendor-specific attributes; mac-smartctl does not.
 private let ataAttributeNames: [Int: String] = [
     1: "Raw_Read_Error_Rate", 2: "Throughput_Performance", 3: "Spin_Up_Time",
     4: "Start_Stop_Count", 5: "Reallocated_Sector_Ct", 6: "Read_Channel_Margin",

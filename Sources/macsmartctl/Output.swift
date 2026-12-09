@@ -22,7 +22,7 @@ func platformInfo() -> String {
 }
 
 func banner() -> String {
-    "macsmart \(version) [\(platformInfo())]\nSMART data reader for macOS, in the style of smartctl\n"
+    "mac-smartctl \(version) [\(platformInfo())]\nSMART data reader for macOS, in the style of smartctl\n"
 }
 
 func withCommas(_ n: UInt64) -> String {
@@ -212,7 +212,7 @@ private func printAttributeTable(_ attributes: [ATAAttribute]) {
 
 // MARK: - Exit status
 
-/// smartctl's exit status bits that apply to what macsmart reads.
+/// smartctl's exit status bits that apply to what mac-smartctl reads.
 struct ExitStatus {
     static let commandLine: Int32 = 1 << 0      // bad command line
     static let openFailed: Int32 = 1 << 1       // device could not be opened
@@ -236,12 +236,12 @@ func exitStatus(for r: Report) -> Int32 {
 
 // MARK: - JSON
 
-/// The same top-level keys as `smartctl --json`, for the data macsmart reads.
+/// The same top-level keys as `smartctl --json`, for the data mac-smartctl reads.
 func jsonEnvelope(argv: [String], exitStatus: Int32, messages: [String]) -> [String: Any] {
     var tool: [String: Any] = [
         "version": version.split(separator: ".").compactMap { Int($0) },
         "platform_info": platformInfo(),
-        "build_info": "(macsmart)",
+        "build_info": "(mac-smartctl)",
         "argv": argv,
         "exit_status": Int(exitStatus),
     ]

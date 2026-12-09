@@ -8,6 +8,6 @@ test:
 
 install: build
 	install -d $(PREFIX)/bin
-	install -m 755 .build/release/macsmart $(PREFIX)/bin/macsmart
+	install -m 755 .build/release/mac-smartctl $(PREFIX)/bin/mac-smartctl
 
 .PHONY: build test install

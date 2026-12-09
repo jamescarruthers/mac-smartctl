@@ -140,8 +140,8 @@ msk_usb *msk_usb_open(uint16_t vendor, uint16_t product, uint32_t location,
         // macOS privacy protection treats a USB storage interface as a
         // removable volume, and refuses even root without that permission.
         snprintf(error, error_size,
-                 "macOS would not let macsmart open the drive's USB storage interface (%s).\n"
-                 "This is the \"Removable Volumes\" privacy permission. Run macsmart from Terminal\n"
+                 "macOS would not let mac-smartctl open the drive's USB storage interface (%s).\n"
+                 "This is the \"Removable Volumes\" privacy permission. Run mac-smartctl from Terminal\n"
                  "(not from a script or over SSH) and allow the prompt, or switch on Removable\n"
                  "Volumes or Full Disk Access for your terminal app in\n"
                  "System Settings > Privacy & Security.",
