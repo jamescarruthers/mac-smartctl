@@ -1,0 +1,51 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds the universal binary and publishes it.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the version in the source
+        run: |
+          source_version=$(sed -n 's/^let version = "\(.*\)"/\1/p' Sources/macsmartctl/main.swift)
+          test "v$source_version" = "$GITHUB_REF_NAME"
+      - name: Test
+        run: |
+          brew install libusb
+          swift test
+      - name: Build the release archive
+        run: scripts/build-release.sh "${GITHUB_REF_NAME#v}"
+      - name: Check both architectures are present
+        run: |
+          unzip -q dist/*.zip -d check
+          lipo check/*/mac-smartctl -verify_arch arm64 x86_64
+          check/*/mac-smartctl --scan
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Universal binary for Apple silicon and Intel Macs, macOS 12 or later. libusb is built in, so nothing else needs installing.
+
+          ```
+          unzip mac-smartctl-*-macos-universal.zip
+          cd mac-smartctl-*-macos-universal
+          xattr -d com.apple.quarantine mac-smartctl 2>/dev/null
+          sudo install -m 755 mac-smartctl /usr/local/bin/mac-smartctl
+          mac-smartctl --scan
+          ```
+
+          The binary is not signed by an identified developer, which is why the `xattr` line is there: without it macOS refuses to run a file downloaded through a browser.
+
+          Tested on real hardware during development: internal Apple NVMe, and NVMe in a Realtek RTL9210 USB enclosure. SATA, ASMedia and JMicron enclosures and Intel Macs are untested; reports are welcome.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 \
+            --title "mac-smartctl ${GITHUB_REF_NAME#v}" --notes-file notes.md

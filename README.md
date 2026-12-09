@@ -58,6 +58,25 @@ Apple's own SMART interfaces.
 
 ## Install
 
+### Download
+
+Get the zip from the [latest release](https://github.com/jamescarruthers/mac-smartctl/releases/latest).
+It holds one universal binary for Apple silicon and Intel Macs, macOS 12 or
+later, with libusb built in.
+
+```
+unzip mac-smartctl-*-macos-universal.zip
+cd mac-smartctl-*-macos-universal
+xattr -d com.apple.quarantine mac-smartctl 2>/dev/null
+sudo install -m 755 mac-smartctl /usr/local/bin/mac-smartctl
+```
+
+The binary is not signed by an identified developer. The `xattr` line clears
+the quarantine flag a browser download carries; without it macOS refuses to
+run the file.
+
+### Build from source
+
 ```
 brew install libusb
 git clone https://github.com/jamescarruthers/mac-smartctl.git
@@ -68,6 +87,9 @@ sudo make install     # copies it to /usr/local/bin
 
 Needs macOS 12 or later and the Swift toolchain (Xcode or the Command Line
 Tools). libusb is linked statically, so the binary does not need Homebrew to run.
+
+`scripts/build-release.sh` builds the release zip: it compiles libusb from
+source for both architectures and links it in.
 
 ## Use
 

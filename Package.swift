@@ -4,7 +4,10 @@ import Foundation
 
 // libusb is linked statically, so the finished binary does not need Homebrew.
 // Build needs it though:  brew install libusb
-let prefixes = ["/opt/homebrew", "/usr/local"]
+// LIBUSB_PREFIX points the build at another copy (the release script uses a
+// universal one it builds from source).
+let prefixes = [ProcessInfo.processInfo.environment["LIBUSB_PREFIX"]].compactMap { $0 }
+    + ["/opt/homebrew", "/usr/local"]
 let libusb = prefixes.first { FileManager.default.fileExists(atPath: $0 + "/lib/libusb-1.0.a") }
     ?? prefixes[0]
 
